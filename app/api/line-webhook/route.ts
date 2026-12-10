@@ -449,6 +449,12 @@ export async function POST(req: NextRequest) {
                 return
               }
 
+              // สติกเกอร์/การ์ตูน/อีโมจิแสดงอารมณ์ — เงียบ ไม่ถามยืนยันเรื่องที่ไม่เกี่ยวข้อง (sync กับ fb-webhook.ts)
+              if (intent.kind === 'sticker') {
+                log.info('image.sticker_classified_ignored', { userId, elapsedMs: elapsed })
+                return
+              }
+
               // ประเภท E (ข้อความ/แบบฟอร์ม/บทสนทนาบุคคลที่สาม) — handoff ทันที ไม่ผ่านขั้นยืนยัน (2026-08-06)
               if (intent.kind === 'handoff') {
                 await ans(txt(IMAGE_HANDOFF_MSG))

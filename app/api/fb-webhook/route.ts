@@ -1127,6 +1127,14 @@ export async function POST(req: NextRequest) {
               return
             }
 
+            // สติกเกอร์/การ์ตูน/อีโมจิแสดงอารมณ์ (ไม่ใช่สติกเกอร์ทางการของ Facebook ที่ isStickerAttachment()
+            // ดักไว้แล้ว — เคสนี้คือสติกเกอร์ชุดอื่นที่มาเป็น attachment type:"image" ธรรมดาไม่มี sticker_id)
+            // เงียบเหมือนเส้นทางสติกเกอร์ทางการ ไม่ถามยืนยันเรื่องที่ไม่เกี่ยวข้อง
+            if (intent.kind === 'sticker') {
+              log.info('fb.image.sticker_classified_ignored', { userId })
+              return
+            }
+
             // ประเภท E (ข้อความ/แบบฟอร์ม/บทสนทนาบุคคลที่สาม) — handoff ทันที ไม่ผ่านขั้นยืนยัน (2026-08-06)
             if (intent.kind === 'handoff') {
               await fbSend(psid, IMAGE_HANDOFF_MSG)
